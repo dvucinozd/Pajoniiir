@@ -3637,6 +3637,19 @@ static void test_memory_actions_preserve_transport_source_and_identity(void)
     action.control = 0;
     deck_core_test_apply_event(&action);
     assert(audio_engine_stub_deck_seek_count[0]==seeks && deck_core_get_deck_state(0).memory_cue_error==ESP_ERR_INVALID_STATE);
+    assert(deck_core_test_get_deck_state(0).playing);
+    audio_engine_stub_deck_playing[0] = false; /* Audio output drains EOF before the actor sees it. */
+    deck_core_test_apply_event(&action);
+    assert(audio_engine_stub_deck_seek_count[0] == seeks + 1);
+    assert(audio_engine_stub_deck_position_ms[0] == 1000 && !audio_engine_stub_deck_playing[0]);
+    /* The test getter refreshes playing from audio, so prove the actor's own
+     * flag first: a stopped deck scrubs, a stale playing deck would nudge. */
+    const int nudges = audio_engine_stub_jog_nudge_count[0];
+    ctrl_event_t jog = deck_encoder(CTRL_ID_DECK1_JOG_SCRATCH, 4);
+    deck_core_test_apply_event(&jog);
+    assert(audio_engine_stub_jog_nudge_count[0] == nudges);
+    assert(audio_engine_stub_deck_seek_count[0] == seeks + 2);
+    assert(!deck_core_test_get_deck_state(0).playing);
     deck_core_reset_deck(0); /* Local edits survive deck reset/reload. */
     publish_loaded_track(0,0xabcddc01u,120,&meta);
     assert(deck_core_get_memory_cues(0,&bank)==ESP_OK && bank.count==2);

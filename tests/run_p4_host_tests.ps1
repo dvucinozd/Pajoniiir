@@ -4211,6 +4211,8 @@ Invoke-Step -Name "run USB ancestry and dependency checkout contracts" -WorkingD
     -Executable $pythonSource -Arguments @("tests/controller_usb_host/test_dependency_contracts.py")
 Invoke-Step -Name "run controller audio failure isolation regression" -WorkingDirectory $RepoRoot `
     -Executable $pythonSource -Arguments @("tests/controller_usb_host/test_audio_fault_isolation.py")
+Invoke-Step -Name "run deferred HS audio image gate regression" -WorkingDirectory $RepoRoot `
+    -Executable $pythonSource -Arguments @("tests/controller_usb_host/test_hs_audio_image_gate.py")
 Invoke-Step -Name "run production HS scheduler capture regression" -WorkingDirectory $RepoRoot `
     -Executable $pythonSource -Arguments @("tests/controller_usb_host/test_hs_start_capture.py")
 Invoke-Step -Name "run shared USB host interrupt policy regression" -WorkingDirectory $RepoRoot `
@@ -4252,6 +4254,8 @@ Invoke-Step -Name "run production status memory JSON regression" -WorkingDirecto
     -Executable $pythonSource -Arguments @("tests/audio_engine_memory/test_memory_status_json.py")
 Invoke-Step -Name "run production MT fallback consumer-clock handoff" -WorkingDirectory $RepoRoot `
     -Executable $pythonSource -Arguments @("tests/audio_fw_runtime/test_keylock_handoff.py")
+Invoke-Step -Name "run firmware memory recall seek publication regression" -WorkingDirectory $RepoRoot `
+    -Executable $pythonSource -Arguments @("tests/audio_fw_runtime/test_memory_recall.py")
 Invoke-Step -Name "run production board remote startup readiness regression" -WorkingDirectory $RepoRoot `
     -Executable $pythonSource -Arguments @("tests/p4_startup_gate/test_board_remote_startup.py")
 Invoke-Step -Name "run linked startup capture initialization contract" -WorkingDirectory $RepoRoot `
