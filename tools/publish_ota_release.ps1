@@ -102,6 +102,9 @@ if ($candidate.schema_version -eq 3) {
 } elseif ($candidate.schema_version -ne 2 -or $Project -eq 'main-deck-jc1060') {
     throw 'Publication manifest schema does not declare the experiment status required for this project'
 } else {
+    # Schema 2 predates these declarations. Both experiments depend on
+    # PAJONIIIR_BOARD_JC1060 in Kconfig and JC1060 schema 2 is refused above, so
+    # a legacy JC4880/M3 image cannot contain them. Declared flags are enforced.
     $eligibilityFlags += @($experimentFlags | Where-Object { $candidate.PSObject.Properties[$_] })
 }
 foreach ($flag in $eligibilityFlags) {

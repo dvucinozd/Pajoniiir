@@ -448,6 +448,16 @@ static void close_step(controller_state_t *state)
 
 /* A rejected HS setup is local to audio. Never retire MIDI interfaces or its
  * epoch for it. A stuck cleanup or live-stream fault retains full recovery. */
+#if CONFIG_CONTROLLER_USB_HS_AUDIO_DIAGNOSTIC
+/* OTA slots wait for ESP_OTA_IMG_VALID. A factory image has no OTA state record;
+ * like firmware_health, treat that as a normal non-pending baseline. */
+static bool hs_audio_image_ready(esp_err_t state_rc, esp_ota_img_states_t image_state)
+{
+    if (state_rc == ESP_ERR_NOT_FOUND || state_rc == ESP_ERR_NOT_SUPPORTED) return true;
+    return state_rc == ESP_OK && image_state == ESP_OTA_IMG_VALID;
+}
+#endif
+
 static bool handle_audio_fault(controller_state_t *state,
                                const controller_usb_audio_stream_stats_t *stats)
 {
@@ -720,10 +730,10 @@ static void controller_task(void *arg)
         }
 #if CONFIG_CONTROLLER_USB_HS_AUDIO_DIAGNOSTIC
         if (s_state.opened && s_state.pending_hs_audio && esp_timer_get_time() >= 10000000) {
-            esp_ota_img_states_t image_state;
+            esp_ota_img_states_t image_state = ESP_OTA_IMG_UNDEFINED;
             const esp_err_t image_rc = esp_ota_get_state_partition(
                 esp_ota_get_running_partition(), &image_state);
-            if (image_rc == ESP_OK && image_state == ESP_OTA_IMG_VALID) {
+            if (hs_audio_image_ready(image_rc, image_state)) {
                 s_state.pending_hs_audio = false; /* One attempt per attachment. */
                 const usb_config_desc_t *config = NULL;
                 esp_err_t audio_rc = usb_host_get_active_config_descriptor(s_state.device, &config);

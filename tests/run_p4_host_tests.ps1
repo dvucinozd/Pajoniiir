@@ -4211,6 +4211,8 @@ Invoke-Step -Name "run USB ancestry and dependency checkout contracts" -WorkingD
     -Executable $pythonSource -Arguments @("tests/controller_usb_host/test_dependency_contracts.py")
 Invoke-Step -Name "run controller audio failure isolation regression" -WorkingDirectory $RepoRoot `
     -Executable $pythonSource -Arguments @("tests/controller_usb_host/test_audio_fault_isolation.py")
+Invoke-Step -Name "run deferred HS audio image gate regression" -WorkingDirectory $RepoRoot `
+    -Executable $pythonSource -Arguments @("tests/controller_usb_host/test_hs_audio_image_gate.py")
 Invoke-Step -Name "run production HS scheduler capture regression" -WorkingDirectory $RepoRoot `
     -Executable $pythonSource -Arguments @("tests/controller_usb_host/test_hs_start_capture.py")
 Invoke-Step -Name "run shared USB host interrupt policy regression" -WorkingDirectory $RepoRoot `
