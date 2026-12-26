@@ -15,3 +15,10 @@ CONFIG_PAJONIIIR_SD_INTERNAL_BOUNCE=y
 # Global cache chunking also affects display/I2S and is deliberately disabled.
 # The HS diagnostic data-buffer policy is applied only inside the USB HCD.
 # CONFIG_ESP_MM_CACHE_MSYNC_C2M_CHUNKED_OPS is not set
+
+# Required by the board_adapter S2 DMA gate: HS audio starts only after boot
+# validation and stays quarantined after a panic. Bus trace and the larger core
+# dump stack match the configuration of the accepted M3 S2 bench images.
+CONFIG_CONTROLLER_USB_HS_AUDIO_DIAGNOSTIC=y
+CONFIG_USB_HOST_DIAGNOSTIC_BUS_TRACE=y
+CONFIG_ESP_COREDUMP_STACK_SIZE=2048
